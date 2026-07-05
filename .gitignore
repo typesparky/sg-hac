@@ -18,11 +18,18 @@ checkpoints/
 *.pt
 *.bin
 
-# Results (keep README, ignore large JSONs)
-results/controlled/*
-results/simple_ablations/*
-!results/README.md
-!results/.gitkeep
+# Results (ignore for code submission)
+results/
+
+# Documentation (thesis, docs - not for code submission)
+thesis/
+docs/
+legacy/
+
+# LaTeX/Markdown files (not for code submission)
+*.tex
+*.md
+!README.md
 
 # IDE
 .vscode/
