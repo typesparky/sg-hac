@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Comparison with published methods on SemEval-2014 Task~4 Restaurant. Task-specific parameters exclude the backbone encoder.}
+\label{tab:main_comparison}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Method} & \textbf{Backbone} & \textbf{Task Params} & \textbf{Acc (\%)} & \textbf{Macro-F1} \\
+\midrule
+\textbf{SG-HAC (ours)} & BERT-base & \textbf{145} & \textbf{80.22} & \textbf{0.6985} \\
+\midrule
+LCR-Rot & BERT-base & ~500K & 80.60 & --- \\
+ASGCN & GloVe & ~2M & 80.77 & --- \\
+LCF & BERT-base & ~500K & 81.03 & --- \\
+RGAT & BERT-base & ~2M & 81.30 & --- \\
+HAABSA++ & BERT-base & ~500K & 81.90 & --- \\
+DualGCN & BERT-base & ~3M & 82.20 & --- \\
+4GCN & BERT-base & ~5M & 82.80 & --- \\
+HyperABSA & BERT-base & ~10M+ & 83.44 & 0.8060 \\
+SHHR & RoBERTa-L & ~100M+ & 84.50 & --- \\
+GHI & RoBERTa-L & ~108M & 85.00 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}

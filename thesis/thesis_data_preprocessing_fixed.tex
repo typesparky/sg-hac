@@ -1,0 +1,35 @@
+\subsection{Data Pre-Processing}
+
+For this work, we use a pre-processed version of the SemEval-2014 Restaurant dataset
+available via HuggingFace \cite{pontiki2014}. This pre-processed variant converts the
+original XML format into JSON for easier integration with PyTorch data pipelines. Importantly,
+this version already expands multi-aspect sentences into independent (sentence, aspect) pairs,
+following the SemEval evaluation protocol \cite{pontiki2014}.
+
+Following established methodology in the ABSC literature \cite{trusca2020}, we apply a
+strict 80:20 partition exclusively to the training data (combining the original train and
+dev splits). This isolates a structurally sound validation set for hyperparameter tuning while
+keeping the test set entirely blind. The validation set is used for early stopping and model
+selection, ensuring that all reported results are evaluated on genuinely held-out data.
+
+\textbf{Data split:} The combined train+dev corpus (3,817 instances) is randomly split
+into training (3,054, 80\%) and validation (763, 20\%) sets using seed 42. The test set
+remains the official 445-instance split from the pre-processed dataset.
+
+\textbf{Aspect processing:} Each (sentence, aspect, polarity) triple is treated as an
+independent classification instance. For sentences containing multiple aspects, each
+aspect yields a separate training example with its associated sentiment label. This follows
+the SemEval-2014 evaluation protocol, which requires models to predict sentiment for each
+aspect in isolation \cite{pontiki2014}.
+
+\textbf{Data availability note:} The pre-processed HuggingFace dataset contains 445
+test instances, which represents a subset of the official SemEval-2014 Restaurant benchmark
+(1,120 test instances). This filtered subset excludes certain sentence types from the
+original corpus. All experiments in this work use this consistent filtered dataset to ensure
+fair comparison between baseline and SG-HAC configurations. Future work should extend
+evaluation to the full official benchmark.
+
+\textbf{Class distribution:} The Restaurant dataset exhibits moderate class imbalance in
+the training data: positive (61.7\%), negative (19.4\%), and neutral (18.9\%). This imbalance
+is addressed through inverse frequency weighting in the cross-entropy loss function
+(weights: 3.3, 3.3, 1.0 for negative, neutral, and positive classes respectively).

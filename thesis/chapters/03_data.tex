@@ -1,0 +1,82 @@
+\section{Data and Benchmarks}
+\label{sec:data}
+
+This section introduces the benchmark dataset, evaluation metrics, and the published methods against which we compare. We present these before the methodology so that the reader can evaluate each design choice in context as it is introduced.
+
+
+\subsection{SemEval-2014 Task~4}
+\label{ssec:semeval}
+
+All experiments are conducted on the SemEval-2014 Task~4 benchmark \citep{pontiki-etal-2014-semeval}, the standard evaluation suite for aspect-based sentiment analysis. The task provides sentence-level annotations comprising an aspect term (or span) and a polarity label drawn from $\{\textit{positive},\ \textit{negative},\ \textit{neutral}\}$.
+
+The primary evaluation domain is the Restaurant dataset (Rest14). Following common practice \citep{tang-etal-2016-aspect, zhang-etal-2019-aspect}, we hold out a development split from the original training set for hyperparameter tuning and early stopping. Table~\ref{tab:dataset-splits} summarizes the data.
+
+\begin{table}[t]
+  \centering
+  \caption{Data splits for SemEval-2014 Task~4 Restaurant.}
+  \label{tab:dataset-splits}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Split & Positive & Negative & Neutral & Total \\
+    \midrule
+    Train      & 2{,}164 & 632 & 612 & 3{,}408 \\
+    Dev        & 261     & 75  & 73  & 409 \\
+    Test       & 286     & 80  & 79  & 445 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The Restaurant domain exhibits a pronounced class imbalance: approximately 65\% of training examples carry a positive label, while negative and neutral classes account for roughly 18\% and 17\%, respectively. This skew is characteristic of review corpora and has practical consequences. A majority-class baseline that always predicts \emph{positive} already achieves non-trivial accuracy, so a meaningful model must do substantially better. The neutral class is systematically underrepresented, making it the most difficult category to learn.
+
+The SemEval-2014 benchmark also includes a Laptop domain (Lap14) with 3{,}045 training and 659 test examples. We focus our analysis on the Restaurant domain for direct comparability with the largest number of prior methods, though the Laptop dataset is available for cross-domain validation.
+
+
+\subsection{Evaluation Metrics}
+\label{ssec:metrics}
+
+We adopt the standard ABSA evaluation protocol. Our primary metrics are classification accuracy and macro-averaged $F_1$. Accuracy provides an intuitive overall measure, while macro-$F_1$ treats each class equally regardless of frequency and is therefore the primary indicator of how well the model handles minority classes. For diagnostic purposes, we additionally report per-class precision, recall, and $F_1$.
+
+Formally, for a class $c$ with true positives $\mathit{TP}_c$, false positives $\mathit{FP}_c$, and false negatives $\mathit{FN}_c$:
+\[
+  P_c = \frac{\mathit{TP}_c}{\mathit{TP}_c + \mathit{FP}_c}, \qquad
+  R_c = \frac{\mathit{TP}_c}{\mathit{TP}_c + \mathit{FN}_c}, \qquad
+  F_{1,c} = \frac{2\,P_c\,R_c}{P_c + R_c},
+\]
+and $\text{Macro-}F_1 = \frac{1}{|C|}\sum_{c \in C} F_{1,c}$ where $C = \{\textit{pos},\ \textit{neg},\ \textit{neu}\}$.
+
+
+\subsection{Comparison Methods}
+\label{ssec:baselines}
+
+Table~\ref{tab:baselines} surveys the methods against which we compare. We include representative graph-based, attention-based, and hypergraph models that span a wide range of parameter budgets. All results are reported on the Rest14 test set.
+
+\begin{table}[t]
+  \centering
+  \caption{Published baselines on SemEval-2014 Restaurant. Task-specific parameters exclude the backbone encoder.}
+  \label{tab:baselines}
+  \begin{tabular}{llrr}
+    \toprule
+    Method & Reference & Task Params & Acc.\ (\%) \\
+    \midrule
+    LCR-Rot       & \citet{trusca-etal-2020-lcr}     & $\sim$500K  & 80.60 \\
+    ASGCN         & \citet{zhang-etal-2019-aspect}    & $\sim$1M    & 80.77 \\
+    LCF           & \citet{zeng-etal-2019-lcf}        & $\sim$0     & 81.03 \\
+    HAABSA++      & \citet{schouten2021haabsa}        & $\sim$500K  & 81.90 \\
+    DualGCN       & \citet{liang-etal-2022-dualgcn}   & $\sim$3M    & 82.20 \\
+    4GCN          & ---                               & $\sim$5M    & 82.80 \\
+    HyperABSA     & ---                               & $\sim$10M+  & 83.44 \\
+    SHHR          & ---                               & $\sim$100M+ & 84.50 \\
+    GHI           & ---                               & $\sim$108M  & 85.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Several methods warrant additional discussion. LCF achieves competitive accuracy ($81.03\%$) with essentially no task-specific parameters by exploiting local context focusing through attention masking. ASGCN introduces a graph convolutional network over syntactic dependencies with approximately one million parameters. DualGCN combines a syntactic GCN with a semantic GCN at the cost of roughly three million parameters. At the upper end, SHHR and GHI exceed one hundred million parameters and reach 84--85\% accuracy, but at a computational cost two orders of magnitude larger than our method.
+
+HyperABSA constructs hypergraphs from dependency trees and applies hypergraph convolution. It achieves 83.44\% accuracy with approximately 10 million task-specific parameters. The key difference from our approach is that HyperABSA \emph{learns} hypergraph representations through neural network layers, while we \emph{construct} the hypergraph deterministically from syntax and inject it with only 145 learnable parameters.
+
+
+\subsection{Implementation Details}
+\label{ssec:implementation}
+
+We use \texttt{bert-base-uncased} from Hugging Face Transformers as the backbone, comprising 12 Transformer layers, 12 attention heads per layer, and a hidden dimension of 768. Training uses AdamW \citep{loshchilov-etal-2019-adamw} with decoupled weight decay of 0.01, a linear warmup covering the first 10\% of steps followed by linear decay, and two learning rates: $2 \times 10^{-5}$ for BERT and $1 \times 10^{-3}$ for the structural parameters. Gradient norms are clipped to 0.5 and the batch size is 8. Early stopping monitors macro-$F_1$ on the development set with patience 5. Dependency parses are obtained with spaCy's \texttt{en\_core\_web\_sm} model. All experiments run on an Apple M2 processor using the Metal Performance Shaders backend for PyTorch, requiring approximately 20--35 minutes per epoch.

@@ -1,0 +1,79 @@
+\section{Conclusion}
+
+\subsection{Summary of Contributions}
+
+This thesis introduced \model{} (Syntactically-Gated Hierarchical Agglomerative Clustering), a novel method for aspect-based sentiment classification that injects syntactic structural priors into pretrained language model representations through hypergraph construction. The central contribution is the demonstration that explicit syntactic structure, when properly encoded and injected, serves as a highly efficient inductive bias---achieving competitive classification performance with a negligible number of task-specific parameters.
+
+Specifically, \model{} requires only \textbf{145 learnable structural parameters}: 144 per-head gating scalars $\alpha_h$ (one for each of the 12 layers $\times$ 12 attention heads in BERT-base) and a single mixing weight $\gamma$ for the LCR-Rot++ classification head. This represents a parameter reduction of up to 745{,}000$\times$ compared to GHI~\citep{ghi2023}, which employs over 108 million task-specific parameters, and approximately 3{,}400$\times$ compared to HAABSA++~\citep{haabsa2019} with roughly 500{,}000 parameters. Despite this drastic reduction, \model{} achieves 80.22\% test accuracy with 0.6985 macro-F1 on the SemEval-2014 Task~4 Restaurant benchmark, competitive with models that employ orders of magnitude more parameters.
+
+The method contributes several novel technical components to the ABSA literature:
+
+\begin{enumerate}[leftmargin=0.5in]
+    \item \textbf{Syntactically-augmented Ward HAC.} Seven handcrafted syntactic position features---dependency tree depth, tree distance to the aspect, \texttt{amod}, \texttt{neg}, \texttt{nsubj}, \texttt{advmod} binary indicators, and linear token offset---are concatenated to BERT embeddings to guide hierarchical agglomerative clustering toward linguistically meaningful groups.
+
+    \item \textbf{Aspect-anchored filtering.} Rather than retaining all clusters produced by Ward linkage, \model{} filters hyperedges to only those that intersect the aspect span. This ensures that the structural prior focuses on sentiment-relevant substructures rather than introducing noise from unrelated sentence regions.
+
+    \item \textbf{Spectral normalization.} The hypergraph incidence matrix $H$ is transformed into a structural affinity matrix $B = D_v^{-1/2} H D_e^{-1} H^\top D_v^{-1/2}$ through degree-normalized spectral reduction, yielding a well-conditioned matrix compatible with attention-scale injection.
+
+    \item \textbf{Per-head attention bias injection.} Rather than applying a uniform structural bias across all heads, \model{} learns a separate scalar $\alpha_h$ for each attention head, allowing the model to selectively attend to or ignore syntactic structure depending on its utility for each representation subspace.
+\end{enumerate}
+
+Taken together, these components form a complete pipeline---from raw dependency parse to attention-modulated classification---that is architecturally simple, interpretable, and extensible.
+
+\subsection{Key Findings}
+
+The experimental analysis yields several insights with implications beyond the immediate task.
+
+First, \textbf{explicit syntactic structure is a highly efficient inductive bias} for sentiment classification. The 145 structural parameters in \model{} encode a strong prior about which tokens should be processed together, reducing the need for the model to rediscover these relationships from data alone. This finding aligns with the broader observation in NLP that structured representations can complement---and in some cases replace---large-scale parameterization~\citep{tenney2019,clark2019}.
+
+Second, \textbf{aspect-anchored clustering produces superior hyperedges} compared to unfiltered clustering. Preliminary ablation results show that retaining all clusters degrades validation F1 substantially (from 0.70 to 0.56 after one epoch), confirming that filtering is not merely a computational optimization but a critical quality control step. The aspect span serves as an effective anchor for determining which syntactic substructures are sentiment-relevant.
+
+Third, \textbf{per-head gating enables selective structural integration.} The learned $\alpha_h$ values are not uniformly distributed across heads, indicating that the model discovers a division of labor: some heads specialize in syntactic structure while others rely primarily on the pretrained BERT representations. This emergent specialization suggests that the injection mechanism successfully avoids forcing structural information where it is not beneficial.
+
+Fourth, \textbf{the neutral sentiment class remains a persistent challenge} across all evaluated ABSA methods. \model{} achieves per-class F1 scores of 0.9162 for positive, 0.6761 for negative, and 0.5031 for neutral sentiment. The neutral class---characterized by mixed, factual, or ambiguous language---resists both syntactic and semantic approaches, suggesting that it requires fundamentally different modeling strategies, potentially involving pragmatic or discourse-level features beyond sentence-level syntax.
+
+\subsection{Limitations}
+
+Several limitations of the present work must be acknowledged.
+
+The primary evaluation is \textbf{restricted to a single dataset} (SemEval-2014 Task~4 Restaurant). While this benchmark is standard in the ABSA literature, evaluation on the Laptop domain and additional datasets (e.g., MAMS, Twitter) is necessary to assess the generalizability of the syntactic structural prior across domains with different linguistic patterns.
+
+The reported primary result is based on a \textbf{single random seed} (seed~42). Multi-seed evaluation is essential to characterize the variance of the method and to ensure that the reported performance is not attributable to favorable initialization. The oscillatory training dynamics observed during development further underscore the importance of repeated runs with different seeds.
+
+\textbf{Hardware constraints} limited the scope of convergence exploration. Training on Apple Silicon (MPS acceleration) required approximately 25 minutes per epoch, making exhaustive hyperparameter search and full convergence studies impractical. The 3-epoch checkpoint (80.22\%) is likely suboptimal; validation accuracy continued to improve through epoch~6 (84.60\%), suggesting that the model had not converged. Full convergence under controlled conditions---preferably on GPU hardware---is needed to establish the true performance ceiling.
+
+The \textbf{neutral class performance} (F1~=~0.5031) represents a significant weakness. This class accounts for a disproportionate share of classification errors and limits macro-averaged metrics. Addressing this limitation may require modifications beyond the structural prior, such as class-balanced loss functions or data augmentation strategies.
+
+Finally, the method \textbf{depends on the quality of dependency parsing.} The seven syntactic features are extracted using spaCy's dependency parser, and parsing errors---particularly for complex or ambiguous sentence structures---propagate directly into the feature vectors and, consequently, into the hypergraph construction. This dependency introduces a ceiling on structural quality that is external to the model itself.
+
+\subsection{Future Work}
+
+Several directions for extending this work are apparent.
+
+\textbf{Multi-seed evaluation and ensembling.} Running \model{} across 5--10 random seeds and reporting mean and standard deviation of accuracy and macro-F1 is an immediate priority. Seed ensembling---averaging predictions across multiple trained checkpoints---may further improve robustness and narrow the gap with higher-parameter methods.
+
+\textbf{Alternative backbone encoders.} Replacing BERT-base-uncased with RoBERTa~\citep{liu2019roberta} or DeBERTa~\citep{he2021deberta} would test whether the structural prior provides additive benefits over stronger pretrained representations. Given that DeBERTa disentangles content and position information, the interaction with explicit syntactic features is of particular theoretical interest.
+
+\textbf{Neutral class improvement.} Class-weighted cross-entropy loss or focal loss~\citep{lin2017focal} could upweight the underrepresented neutral class during training. Alternatively, a two-stage classification approach---first detecting whether a sentiment is expressed, then classifying its polarity---may better handle the ambiguous boundary between neutral and polar expressions.
+
+\textbf{Extended syntactic feature set.} The current seven features represent a minimal set of syntactic indicators. Incorporating additional dependency relations (e.g., \texttt{dobj}, \texttt{nmod}, \texttt{acl}), constituency parse features, or path-based features between tokens and the aspect could enrich the structural signal without increasing the learnable parameter count.
+
+\textbf{Adaptive clustering window.} The current candidate window for Ward HAC is a fixed hyperparameter. An adaptive mechanism that adjusts the window size based on sentence length, parse tree depth, or aspect span position could improve hyperedge quality across diverse sentence structures.
+
+\textbf{Application to other structured prediction tasks.} The hypergraph structural prior framework is not specific to sentiment analysis. Tasks such as named entity recognition, relation extraction, and event detection---all of which benefit from syntactic information---could potentially leverage a similar injection mechanism, warranting investigation.
+
+\textbf{Cross-lingual evaluation.} Since dependency parsing is available for over 70 languages, the approach is in principle language-agnostic. Evaluating on multilingual ABSA benchmarks would test whether syntactic structural priors transfer across typologically diverse languages.
+
+\textbf{Knowledge distillation for deployment.} The already compact parameter footprint of \model{} (145 structural parameters) makes it a natural candidate for knowledge distillation into even smaller models suitable for edge deployment, where both inference latency and memory footprint are constrained.
+
+\subsection{Broader Impact}
+
+The results of this thesis carry implications for the broader practice of NLP model development.
+
+\textbf{Parameter efficiency is increasingly relevant.} As language models grow in size, the computational and environmental costs of fine-tuning become a significant concern~\citep{strubell2019energy}. \model{} demonstrates that task-specific adaptations need not involve millions of parameters; carefully designed structural priors can achieve comparable performance with a negligible parameter budget. This principle aligns with the growing emphasis on green AI and sustainable machine learning practices.
+
+\textbf{Structural priors may reduce the need for massive fine-tuning.} The finding that 145 parameters suffice to inject syntactic knowledge into BERT suggests that similar structural priors could be developed for other linguistic phenomena---coreference, discourse relations, semantic roles---potentially reducing the reliance on large-scale parameter updates across diverse NLP tasks.
+
+\textbf{The framework is generalizable beyond ABSA.} The \model{} pipeline---feature extraction from external tools, hypergraph construction, spectral normalization, and attention-scale injection---is modular and task-agnostic. Any structured prediction task where external knowledge (syntactic, semantic, or domain-specific) can be encoded as pairwise or higher-order relationships could, in principle, benefit from this injection framework.
+
+In summary, \model{} provides evidence that the path to improved NLP performance does not always require more parameters. Sometimes, it requires the right structural prior, carefully injected into the right representation.

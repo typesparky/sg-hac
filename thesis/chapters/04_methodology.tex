@@ -1,0 +1,167 @@
+\section{Methodology}
+\label{sec:methodology}
+
+This section presents the SG-HAC architecture. We begin by defining the problem and notation, then describe each component of the pipeline in sequence: syntactic feature extraction, hyperedge construction via Ward clustering, spectral normalization, structural bias injection, and the classification head. We conclude with a parameter analysis.
+
+The central idea is straightforward: rather than learning syntactic relationships from data through millions of parameters, we \emph{construct} them deterministically from a dependency parse and inject the resulting structure as a bias into BERT's attention mechanism. The model then learns only \emph{how much} to trust this structural signal, not \emph{what} the structure is.
+
+
+\subsection{Problem Formulation}
+\label{ssec:problem}
+
+Given a sentence $s = (w_1, \ldots, w_n)$ and an aspect span $a = (w_i, \ldots, w_j)$, the task is to predict the sentiment polarity $y \in \{\text{positive}, \text{neutral}, \text{negative}\}$ expressed toward aspect $a$. A single sentence may contain multiple aspects with different sentiments. For example, in the sentence \emph{``The food was excellent but the service was terrible,''} the aspect \emph{food} carries positive sentiment while the aspect \emph{service} carries negative sentiment.
+
+In the SemEval-2014 benchmark, each training sample is a \emph{(sentence, aspect)} pair. A sentence with $K$ aspects produces $K$ independent samples, each with its own label. Our model processes each sample independently: given a sentence and one target aspect, it predicts the sentiment for that aspect alone. This means that for a sentence with two aspects, we construct two separate structural representations, one centered on each aspect.
+
+Let $X = (x_1, \ldots, x_n) \in \mathbb{R}^{n \times d}$ denote the contextual embeddings produced by BERT, where $d = 768$. Let $c_a = \lfloor (i+j)/2 \rfloor$ denote the center position of the aspect span. Our goal is to build a structural affinity matrix $B \in \mathbb{R}^{n \times n}$ that captures which tokens are syntactically relevant to aspect $a$, and inject $B$ into the classification process.
+
+
+\subsection{Syntactic Position Encoding}
+\label{ssec:syntax}
+
+For each token $w_k$ in the sentence, we extract a 7-dimensional syntactic feature vector $z_k \in \mathbb{R}^7$ using the spaCy dependency parser. These features capture different facets of the token's syntactic relationship to the aspect:
+
+\begin{enumerate}[nosep]
+    \item \textbf{Normalized depth:} The depth of $w_k$ in the dependency tree, divided by the maximum depth in the sentence. Tokens closer to the root (typically the main verb) tend to be syntactically central.
+
+    \item \textbf{Tree distance:} The length of the shortest path from $w_k$ to the head of the aspect span in the dependency tree, divided by $n$. This is the most direct measure of syntactic proximity to the aspect: a token directly connected to the aspect head has distance 1, while a token in a different clause may have distance 5 or more.
+
+    \item \textbf{Adjectival modifier (\texttt{amod}):} A binary indicator that is 1 if token $w_k$ has a direct \texttt{amod} dependency relation with the aspect head. Adjectives modifying the aspect noun are often the primary sentiment carriers (e.g., ``\textit{excellent} food'').
+
+    \item \textbf{Negation (\texttt{neg}):} A binary indicator for a direct \texttt{neg} relation with the aspect head. Negation inverts sentiment polarity and is critical for correct classification (e.g., ``\textit{not} fresh'').
+
+    \item \textbf{Nominal subject (\texttt{nsubj}):} A binary indicator for an \texttt{nsubj} relation, connecting the aspect to its predicate. This helps identify which verb or adjective describes the aspect.
+
+    \item \textbf{Adverbial modifier (\texttt{advmod}):} A binary indicator for an \texttt{advmod} relation. Adverbs modify sentiment intensity (e.g., ``\textit{very} good,'' ``\textit{slightly} disappointing'').
+
+    \item \textbf{Linear offset:} The absolute positional distance $|k - c_a|/n$ from the token to the aspect center. This provides a simple positional fallback when syntactic parsing is ambiguous.
+\end{enumerate}
+
+All features are standardized to zero mean and unit variance using statistics computed on the training set, then clipped to $[-3, 3]$ to limit the influence of outliers. The resulting feature vector $\tilde{z}_k$ is concatenated to the BERT embedding to form an augmented representation:
+\[
+    \hat{x}_k = [x_k \,\|\, \tilde{z}_k] \in \mathbb{R}^{d+7}.
+\]
+A key property of this concatenation is that the Euclidean distance between two augmented embeddings decomposes as $\|\hat{x}_k - \hat{x}_l\|^2 = \|x_k - x_l\|^2 + \|\tilde{z}_k - \tilde{z}_l\|^2$. This means that clustering on $\hat{x}$ simultaneously groups tokens by semantic similarity (from BERT) and syntactic proximity (from $\tilde{z}$), without any weighting hyperparameters.
+
+
+\subsection{Hyperedge Construction via Ward Clustering}
+\label{ssec:clustering}
+
+The augmented embeddings $\hat{x}_k$ are used to construct a hypergraph over the sentence. We first define a candidate window around the aspect, then apply Ward-linkage hierarchical agglomerative clustering within this window, and finally filter the resulting clusters.
+
+\paragraph{Candidate window.}
+For a given aspect $a$ with center $c_a$, we define the candidate window
+\[
+    W = \bigl\{k : |k - c_a| \leq \delta\bigr\},
+\]
+where $\delta = 8$ is the window radius. This window contains at most $2\delta + 1 = 17$ tokens, centered on the aspect. The purpose of the window is twofold: it reduces the computational cost of clustering (from $O(n^2)$ to $O(|W|^2)$), and it focuses the structural analysis on the syntactic neighborhood most likely to contain sentiment-bearing tokens.
+
+For sentences with multiple aspects, each aspect $a_k$ defines its own window $W_k$. The clustering and hypergraph construction are performed independently for each window, producing a separate structural affinity matrix $B_k$ for each aspect.
+
+\paragraph{Ward linkage.}
+We apply Ward's method, a hierarchical agglomerative clustering algorithm, to the augmented embeddings $\hat{x}_W$ within the window. Ward's method is appropriate here because it minimizes the total within-cluster variance at each merge step. Specifically, at each step, it merges the two clusters whose merger results in the smallest increase in the total sum of squared deviations from the cluster centroid:
+\[
+    \Delta(C_i, C_j) = \frac{|C_i| \cdot |C_j|}{|C_i| + |C_j|} \|\mu_i - \mu_j\|^2,
+\]
+where $\mu_i$ and $\mu_j$ are the centroids of clusters $C_i$ and $C_j$. This criterion tends to produce compact, equally-sized clusters, which is desirable for grouping syntactically related tokens. We prefer Ward linkage over alternatives (single, complete, or average linkage) because single linkage can produce long ``chains'' of tokens that are not genuinely related, while complete linkage is sensitive to outliers and may prevent the merging of related tokens that happen to include one outlier.
+
+The algorithm produces a dendrogram encoding all possible clusterings. To determine the number of clusters, we use an acceleration-based cutoff: we compute the second-order differences of the merge cost sequence and cut at the point of maximum acceleration. This automatically adapts the cluster count to the sentence structure without requiring a fixed threshold.
+
+\paragraph{Aspect-anchored filtering.}
+After cutting the dendrogram, we retain only those clusters that intersect the aspect span $a = (w_i, \ldots, w_j)$. That is, a cluster $C$ is kept only if $C \cap \{i, \ldots, j\} \neq \emptyset$. This filtering step is important because the window may contain tokens syntactically related to \emph{other} aspects in the sentence. In the example \emph{``The food was excellent but the service was terrible,''} when the target aspect is ``food,'' the cluster $\{service, terrible\}$ is structurally valid but sentiment-irrelevant. Aspect anchoring removes such distractors.
+
+The result is an incidence matrix $H \in \{0, 1\}^{n \times m}$, where $m$ is the number of retained clusters and $H_{k,c} = 1$ indicates that token $k$ belongs to cluster $c$.
+
+
+\subsection{Spectral Normalization}
+\label{ssec:spectral}
+
+The incidence matrix $H$ directly represents which tokens belong to which clusters, but it does not account for the varying degrees of nodes and hyperedges. A token that belongs to many clusters should not dominate the structural signal, nor should a large cluster overwhelm smaller ones. We therefore apply a degree-normalized spectral transformation:
+\[
+    B = D_v^{-1/2}\, H\, D_e^{-1}\, H^\top\, D_v^{-1/2},
+\]
+where $D_v = \text{diag}(H \mathbf{1})$ is the node degree matrix and $D_e = \text{diag}(\mathbf{1}^\top H)$ is the hyperedge degree matrix. The resulting matrix $B \in \mathbb{R}^{n \times n}$ is symmetric, positive semi-definite, and bounded in $[0, 1]$. Each entry $B_{kl}$ represents the structural affinity between tokens $k$ and $l$: it is high when $k$ and $l$ co-occur in the same clusters frequently, relative to their overall connectivity.
+
+
+\subsection{Structural Bias Injection}
+\label{ssec:injection}
+
+The structural affinity matrix $B$ is injected into the model at two points: in BERT's multi-head self-attention, and in the LCR-Rot++ classification head. These are independent injection points with separate learnable scaling parameters.
+
+\paragraph{BERT attention bias.}
+We modify BERT's self-attention computation in each layer. The standard attention for head $h$ in layer $l$ is:
+\[
+    A^{(l,h)} = \text{softmax}\!\left(\frac{Q^{(l,h)} {K^{(l,h)}}^\top}{\sqrt{d_k}} + M\right),
+\]
+where $M$ is the padding mask. We add the structural bias with a per-head learnable scalar $\alpha_h^{(l)}$:
+\[
+    A^{(l,h)} = \text{softmax}\!\left(\frac{Q^{(l,h)} {K^{(l,h)}}^\top}{\sqrt{d_k}} + \alpha_h^{(l)} \cdot B + M\right).
+\]
+Since BERT-base has 12 layers with 12 attention heads each, this introduces $12 \times 12 = 144$ learnable scalars. The per-head design allows different attention heads to specialize: some heads may learn to rely heavily on structural information (large $\alpha_h$), while others may prefer BERT's original semantic attention (small $\alpha_h$). The scalars are initialized uniformly to $\alpha_h^{(l)} = 0.1$ for all heads, providing a mild initial bias that the model can strengthen or weaken during training.
+
+In practice, we compute the BERT forward pass, then replay each layer's attention computation with the bias added. This avoids modifying the BERT implementation directly.
+
+\paragraph{LCR-Rot++ classification head bias.}
+The classification head uses a rotatory attention mechanism that separately attends to the left and right context around the aspect. The bilinear attention from context to target is:
+\[
+    \alpha_{\text{ctx}} = \text{softmax}\!\left(\frac{\tanh(X_{\text{ctx}}\, W_{\text{bi}}\, \bar{x}_C)}{\sqrt{d}} + \gamma \cdot B_{\text{ctx}}\right),
+\]
+where $X_{\text{ctx}}$ is either the left or right context, $\bar{x}_C$ is the mean-pooled aspect representation, $W_{\text{bi}} \in \mathbb{R}^{d \times d}$ is a learned bilinear projection, and $B_{\text{ctx}}$ is the row-wise sum of $B$ over the aspect span columns, restricted to the context rows. The scalar $\gamma$ controls the strength of structural bias in the classification head and is initialized to $0.1$.
+
+Note that the same structural affinity matrix $B$ is used in both injection points, but with different scaling ($\alpha_h$ in BERT attention, $\gamma$ in the classification head) and different extraction patterns ($B$ is used as a full matrix in BERT attention, while only context-to-aspect rows are extracted for the classification head). This means the two injection points provide complementary views of the structure: BERT attention uses pairwise structural affinity globally, while the classification head uses directional affinity (how structurally related each context token is to the aspect).
+
+
+\subsection{Classification Head}
+\label{ssec:classification}
+
+The LCR-Rot++ head splits the hidden representation into three segments around the aspect: left context $X_L \in \mathbb{R}^{l \times d}$, aspect span $X_C \in \mathbb{R}^{c \times d}$, and right context $X_R \in \mathbb{R}^{r \times d}$. It then performs $H$ rotatory hops of bilinear attention:
+
+\paragraph{Context-to-target attention.}
+In each hop, the left and right contexts are separately attended against the pooled aspect representation using the bilinear projections $W_{\text{bi}}^L$ and $W_{\text{bi}}^R$, with structural bias:
+\begin{align*}
+    r_l &= \text{Attend}(X_L, \bar{x}_C, W_{\text{bi}}^L, B_L) \\
+    r_r &= \text{Attend}(X_R, \bar{x}_C, W_{\text{bi}}^R, B_R),
+\end{align*}
+where $B_L$ and $B_R$ are the structural bias vectors extracted from $B$ for the left and right contexts, respectively.
+
+\paragraph{Target-to-context attention.}
+The resulting context summaries $r_l$ and $r_r$ are then used to attend over the aspect tokens, producing target-aware representations. This direction uses separate bilinear projections $W_{\text{bi}}^{L,t2c}$ and $W_{\text{bi}}^{R,t2c}$ \emph{without} structural bias:
+\begin{align*}
+    r_{tl} &= \text{Attend}(X_C, r_l, W_{\text{bi}}^{L,t2c}) \\
+    r_{tr} &= \text{Attend}(X_C, r_r, W_{\text{bi}}^{R,t2c}).
+\end{align*}
+In subsequent hops, the context summaries from the previous hop serve as the queries, iteratively refining the representations.
+
+\paragraph{Hierarchical attention gating.}
+After $H$ hops, the four vectors $(r_l, r_r, r_{tl}, r_{tr})$ are gated using learned attention vectors $u_{\text{ctx}}$ and $u_{\text{tgt}}$:
+\begin{align*}
+    \hat{r}_l, \hat{r}_r &= \text{softmax}([r_l; r_r]^\top u_{\text{ctx}}) \odot [r_l; r_r] \\
+    \hat{r}_{tl}, \hat{r}_{tr} &= \text{softmax}([r_{tl}; r_{tr}]^\top u_{\text{tgt}}) \odot [r_{tl}; r_{tr}].
+\end{align*}
+This allows the model to weight the left vs.\ right context and the context-summary vs.\ target-summary pairs independently.
+
+\paragraph{Classification.}
+The final representation is the concatenation of all four gated vectors:
+\[
+    r_{\text{final}} = [\hat{r}_l \,\|\, \hat{r}_r \,\|\, \hat{r}_{tl} \,\|\, \hat{r}_{tr}] \in \mathbb{R}^{4d},
+\]
+which is passed through a linear classifier to produce logits over the three sentiment classes. The complete set of learned parameters in the classification head includes: four bilinear projections ($W_{\text{bi}}^L, W_{\text{bi}}^R, W_{\text{bi}}^{L,t2c}, W_{\text{bi}}^{R,t2c}$, each $d \times d$), two gating vectors ($u_{\text{ctx}}, u_{\text{tgt}}$, each $d$-dimensional), and one classifier ($4d \to 3$).
+
+
+\subsection{Parameter Analysis}
+\label{ssec:params}
+
+The complete SG-HAC model comprises three categories of parameters:
+
+\begin{enumerate}[nosep]
+    \item \textbf{Pre-trained backbone:} BERT-base-uncased with $\sim$110M parameters. These are shared across all downstream tasks and are not specific to ABSA.
+
+    \item \textbf{Structural parameters:} $12 \times 12 = 144$ attention gating scalars $\alpha_h^{(l)}$ and $1$ classification head structural weight $\gamma$, for a total of \textbf{145 task-specific structural parameters}. These are the only parameters that govern how structural information enters the model.
+
+    \item \textbf{Classification head parameters:} The LCR-Rot++ head adds approximately 2.36M parameters (four $768 \times 768$ bilinear projections, two gating vectors, and a $3072 \to 3$ classifier). These are standard classification parameters comparable to those in any BERT-based classifier.
+\end{enumerate}
+
+The key figure is the 145 structural parameters. This represents the model's entire capacity for learning \emph{how} to use syntactic structure, which is three to four orders of magnitude fewer than the structural parameters of graph-based and hypergraph-based competitors. The classifier parameters are necessary regardless of whether structural information is used and are therefore not specific to our contribution.
+
+\paragraph{Computational cost.}
+The structural pipeline (syntactic parsing, HAC clustering, spectral normalization) is performed once per sample and cached. On an Apple M2 processor, precomputation of all bias matrices for the training set ($n = 3{,}408$) requires approximately 30 minutes, after which training proceeds at the same speed as standard BERT fine-tuning ($\sim$20--35 minutes per epoch). The additional memory overhead of storing the $n \times n$ bias matrix is negligible relative to BERT's own memory footprint.

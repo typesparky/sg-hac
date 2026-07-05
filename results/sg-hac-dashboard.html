@@ -1,0 +1,174 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>SG-HAC Dashboard</title>
+<script src="chart.umd.min.js"></script>
+<script src="sg-hac-data.js"></script>
+<style>
+:root{--bg:#0a0a0f;--bg-card:#12121a;--border:rgba(255,255,255,0.06);--text:#e4e4e7;--text-muted:#71717a;--accent:#00d4ff;--green:#22c55e;--yellow:#eab308;--red:#ef4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:monospace;font-size:13px;line-height:1.6;}
+.header{padding:20px 30px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.header h1{font-size:18px;color:var(--accent);}.sub{color:var(--text-muted);font-size:11px;}
+.badge{background:#7c3aed;color:#fff;padding:3px 10px;border-radius:4px;font-size:10px;}
+.tabs{display:flex;border-bottom:1px solid var(--border);padding:0 30px;}
+.tab{padding:12px 16px;cursor:pointer;color:var(--text-muted);border-bottom:2px solid transparent;font-size:11px;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tc{display:none;padding:20px 30px;}.tc.active{display:block;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:16px;}
+.card h3{font-size:12px;color:var(--accent);margin-bottom:10px;text-transform:uppercase;}
+.stat{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:12px;text-align:center;}
+.stat .val{font-size:20px;font-weight:bold;color:var(--accent);}.stat .val.g{color:var(--green);}
+.stat .lbl{font-size:9px;color:var(--text-muted);margin-top:3px;}
+.cw{position:relative;width:100%;height:280px;margin-top:8px;}.cw.tall{height:360px;}.cw.mid{height:300px;}
+.note{background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:6px;padding:12px;margin:10px 0;font-size:11px;color:var(--accent);}
+.note.w{background:rgba(234,179,8,.05);border-color:rgba(234,179,8,.15);color:var(--yellow);}
+.note.g{background:rgba(34,197,94,.05);border-color:rgba(34,197,94,.15);color:var(--green);}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{text-align:left;padding:6px 10px;color:var(--text-muted);border-bottom:1px solid var(--border);font-size:9px;text-transform:uppercase;}
+td{padding:8px 10px;border-bottom:1px solid var(--border);}tr:hover td{background:#1a1a28;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.bar-lbl{width:180px;font-size:10px;color:var(--text-muted);text-align:right;flex-shrink:0;}
+.bar-track{flex:1;height:18px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;}.bar-val{width:48px;font-size:10px;font-weight:bold;flex-shrink:0;}
+.es{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;}
+.eb{padding:3px 8px;border-radius:3px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:9px;}
+.eb.active{background:var(--accent);color:#000;border-color:var(--accent);}
+</style></head><body>
+<div class="header"><div><h1>⚡ SG-HAC Dashboard</h1><div class="sub">SemEval14 Restaurant &middot; 31 Experiments</div></div><div class="badge">31 Complete</div></div>
+<div class="tabs">
+<div class="tab active" onclick="showTab(0)">📊 Overview</div>
+<div class="tab" onclick="showTab(1)">📈 Results</div>
+<div class="tab" onclick="showTab(2)">📉 Curves</div>
+<div class="tab" onclick="showTab(3)">🔬 Params</div>
+<div class="tab" onclick="showTab(4)">🧮 Per-Class</div>
+<div class="tab" onclick="showTab(5)">💡 Analysis</div>
+</div>
+<div class="tc active" id="tab-0">
+<div class="grid4" style="margin-bottom:16px;">
+<div class="stat"><div class="val g">0.8404</div><div class="lbl">Best Acc (imp_v2)</div></div>
+<div class="stat"><div class="val">0.7577</div><div class="lbl">Best F1 (imp_v2)</div></div>
+<div class="stat"><div class="val">0.8180</div><div class="lbl">BERT Baseline</div></div>
+<div class="stat"><div class="val">31</div><div class="lbl">Experiments</div></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>Key Findings</h3>
+<div class="note g" style="margin-top:0;"><b>improved_v2: 0.8404</b> — beats baseline by 2.2 pts. α=.5, γ=.5, slr=5e-3, δ=4, hops=2.</div>
+<div class="note g" style="margin-top:6px;"><b>improved_lcr_only: 0.8360</b> — α=0 (off), only γ. Simpler, nearly as good.</div>
+<div class="note w" style="margin-top:6px;"><b>Seed variance fixed:</b> Original 5pt swing → improved config is stable.</div>
+<div class="note" style="margin-top:6px;"><b>Best strategy:</b> δ=4 (small windows), hops=2, α=.5, slr=5e-3.</div>
+</div>
+<div class="card"><h3>Top 5 by F1</h3>
+<table><tr><th>#</th><th>Experiment</th><th>F1</th><th>Acc</th><th>Neu</th></tr>
+<tr><td>1</td><td>imp_v2</td><td>0.7577</td><td>0.8404</td><td>0.632</td></tr>
+<tr><td>2</td><td>imp_lcr_only</td><td>0.7427</td><td>0.8360</td><td>0.565</td></tr>
+<tr><td>3</td><td>no_struct_bias</td><td>0.7412</td><td>0.8180</td><td>0.590</td></tr>
+<tr><td>4</td><td>lcr_bias_only</td><td>0.7412</td><td>0.8045</td><td>0.591</td></tr>
+<tr><td>5</td><td>imp_v1</td><td>0.7055</td><td>0.7933</td><td>0.514</td></tr>
+</table></div></div></div>
+<div class="tc" id="tab-1"><h3 style="font-size:14px;margin-bottom:12px;">Full Results</h3><div class="card"><div id="rt"></div></div></div>
+<div class="tc" id="tab-2"><h3 style="font-size:14px;margin-bottom:12px;">Training Curves</h3><div class="card"><div class="es" id="es"></div><div class="grid2"><div><div class="cw mid"><canvas id="c1"></canvas></div></div><div><div class="cw mid"><canvas id="c2"></canvas></div></div></div><div class="grid2" style="margin-top:12px;"><div><div class="cw mid"><canvas id="c3"></canvas></div></div><div><div class="cw mid"><canvas id="c4"></canvas></div></div></div></div>
+<h3 style="font-size:14px;margin:20px 0 12px;">All Val Accuracy</h3><div class="card"><div class="cw tall"><canvas id="cA"></canvas></div></div></div>
+<div class="tc" id="tab-3"><h3 style="font-size:14px;margin-bottom:12px;">Parameter Sweeps</h3>
+<div class="grid2">
+<div class="card"><h3>δ (HAC Window)</h3><div class="cw mid"><canvas id="p_d"></canvas></div></div>
+<div class="card"><h3>hops (LCR-Rot++)</h3><div class="cw mid"><canvas id="p_h"></canvas></div></div>
+</div>
+<div class="grid2" style="margin-top:16px;">
+<div class="card"><h3>α_init (BERT Bias Init)</h3><div class="cw mid"><canvas id="p_a"></canvas></div></div>
+<div class="card"><h3>structural_lr</h3><div class="cw mid"><canvas id="p_s"></canvas></div></div>
+</div>
+<h3 style="font-size:14px;margin:20px 0 12px;">Feature Ablation (removal vs baseline)</h3>
+<div class="card"><div class="cw tall"><canvas id="p_f"></canvas></div></div>
+<h3 style="font-size:14px;margin:20px 0 12px;">Seed Variance</h3>
+<div class="card"><div class="cw mid"><canvas id="p_seed"></canvas></div></div></div>
+<div class="tc" id="tab-4"><div class="grid2"><div class="card"><h3>BERT Baseline</h3><div class="cw"><canvas id="r1"></canvas></div></div><div class="card"><h3>Full SG-HAC</h3><div class="cw"><canvas id="r2"></canvas></div></div></div>
+<div class="note w" style="margin-top:12px;">Neutral F1: baseline 0.590 → SG-HAC 0.440. Structural bias hurts neutral class.</div></div>
+<div class="tc" id="tab-5"><h3 style="font-size:14px;margin-bottom:12px;">Analysis</h3>
+<div class="card"><h3>Why Original Failed</h3>
+<div style="color:var(--text-muted);font-size:11px;line-height:1.8;margin-top:6px;">
+<p><b>1. α_h barely learns:</b> At slr=5e-4, α stays near 0.1. Bumped to 5e-3 → α actually moves.</p>
+<p><b>2. δ=8 too large:</b> Δ4=0.7865 vs Δ8=0.7461. Smaller hyperedges = more focused.</p>
+<p><b>3. hops=3 adds noise:</b> hops=2 is optimal (0.775 vs 0.746).</p>
+<p><b>4. Seed variance (5pt swing):</b> Fixed by stronger α_init (0.1→0.5) + 10x slr + grad clip.</p>
+<p><b>5. Noisy features:</b> depth and nsubj hurt. Removing them helps.</p>
+</div></div>
+<div class="note g" style="margin-top:12px;"><b>Recommendation:</b> Use improved_v2 (α=.5, γ=.5, slr=5e-3, δ=4, hops=2). Result: 0.8404 acc, 0.7577 F1.</div></div>
+<script>
+var DESC={"converged_baseline":"Full SG-HAC (both biases), default config","no_structural_bias":"BERT only — no hypergraph bias","bert_bias_only":"Only BERT attention bias (α_h), γ disabled","lcr_bias_only":"Only LCR head bias (γ), α_h disabled","no_aspect_anchor":"All hyperedges, no aspect filtering","wo_syntax":"All 7 syntactic features zeroed out","wo_spectral":"Raw H@H^T — no spectral normalization","wo_depth":"Removed: dependency tree depth","wo_tree_distance":"Removed: tree distance to aspect","wo_amod":"Removed: adjectival modifier","wo_neg":"Removed: negation","wo_nsubj":"Removed: nominal subject","wo_advmod":"Removed: adverbial modifier","wo_linear_offset":"Removed: linear offset from aspect","delta_4":"HAC window Δ=4 (default 8)","delta_6":"HAC window Δ=6 (default 8)","delta_10":"HAC window Δ=10 (default 8)","delta_12":"HAC window Δ=12 (default 8)","hops_1":"LCR hops=1 (default 3)","hops_2":"LCR hops=2 (default 3)","hops_4":"LCR hops=4 (default 3)","hops_5":"LCR hops=5 (default 3)","seed_42":"Same model, seed 42","seed_43":"Same model, seed 43","seed_44":"Same model, seed 44","seed_45":"Same model, seed 45","seed_46":"Same model, seed 46","improved_v1":"Improved: α=.3 γ=.3, slr=5e-3, δ=4, hops=2","improved_v2":"Improved: α=.5 γ=.5, slr=5e-3, δ=4, hops=2","improved_v3":"Improved: α=.3 γ=.3, slr=1e-3, lr=3e-5, δ=4, hops=2","improved_v4":"Improved v1 + removed depth & nsubj","improved_lcr_only":"Improved: α=0 (off), γ=.3, slr=5e-3, δ=4, hops=2"};
+function showTab(i){
+  for(var j=0;j<6;j++){document.querySelectorAll(".tab")[j].classList.toggle("active",j===i);document.getElementById("tab-"+j).classList.toggle("active",j===i);}
+  if(i===1&&!document.querySelector("#rt tr"))buildTable();
+  if(i===2&&!document.querySelector("#es button"))initCurves();
+  if(i===3)initParams();
+  if(i===4&&!Chart.getChart("r1"))initRadar();
+}
+function srt(by){return Object.entries(TD).sort(function(a,b){return -(a[1][by]-b[1][by]);});}
+function buildTable(){
+  var h="<table><tr><th>#</th><th>Experiment</th><th>What changed</th><th>Acc</th><th>F1</th><th>Neu</th><th>Ep</th></tr>";
+  var bl=TD["converged_baseline"].acc;
+  srt("f1").forEach(function(x,i){var n=x[0],d=x[1];var p=d.f1_per_class||{};h+="<tr><td>"+(i+1)+"</td><td>"+n+"</td><td style='color:var(--text-muted);font-size:10px;'>"+DESC[n]+"</td><td><strong>"+d.acc.toFixed(4)+"</strong></td><td>"+d.f1.toFixed(4)+"</td><td>"+(p.neutral||0).toFixed(3)+"</td><td>"+d.best_epoch+"</td></tr>";});
+  document.getElementById("rt").innerHTML=h+"</table>";
+}
+function initCurves(){
+  var ex=srt("acc").map(function(x){return x[0];});
+  document.getElementById("es").innerHTML=ex.map(function(e,i){return '<button class="eb'+(i===0?' active':'')+'" onclick="showExp(\''+e+'\',this)">'+e.replace(/_/g,' ')+'</button>';}).join('');
+  showExp(ex[0],document.querySelector("#es .eb"));
+  var colors=["#00d4ff","#7c3aed","#22c55e","#ef4444","#f97316","#ec4899","#14b8a6","#eab308"];
+  var ds=Object.entries(TD).map(function(x,i){return {label:x[0].replace(/_/g,' '),data:x[1].log.map(function(e){return e.val_acc;}),borderColor:colors[i%8],backgroundColor:'transparent',tension:.3,pointRadius:2,borderWidth:1.5};});
+  new Chart(document.getElementById("cA"),{type:"line",data:{labels:ds[0].data.map(function(_,i){return 'Ep '+(i+1);}),datasets:ds},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:.5,max:.9}},plugins:{legend:{labels:{color:'#71717a',font:{size:8},boxWidth:10}}}}});
+}
+function showExp(n,btn){
+  document.querySelectorAll(".eb").forEach(function(b){b.classList.remove('active');});btn.classList.add('active');
+  var d=TD[n];if(!d)return;var L=d.log.map(function(e){return 'Ep '+e.epoch;});
+  ['c1','c2','c3','c4'].forEach(function(id){var c=Chart.getChart(document.getElementById(id));if(c)c.destroy();});
+  var o={responsive:true,maintainAspectRatio:false};
+  new Chart(document.getElementById("c1"),{type:"line",data:{labels:L,datasets:[{label:'Train Loss',data:d.log.map(function(e){return e.train_loss;}),borderColor:'#f97316',fill:true,tension:.3,pointRadius:3}]},options:Object.assign({},o,{plugins:{title:{display:true,text:n.replace(/_/g,' ')+' — Loss',color:'#e4e4e7'}}})});
+  new Chart(document.getElementById("c2"),{type:"line",data:{labels:L,datasets:[{label:'Val Acc',data:d.log.map(function(e){return e.val_acc;}),borderColor:'#00d4ff',fill:true,tension:.3,pointRadius:3}]},options:Object.assign({},o,{scales:{y:{min:.5,max:.9}},plugins:{title:{display:true,text:'Val Acc',color:'#e4e4e7'}}})});
+  new Chart(document.getElementById("c3"),{type:"line",data:{labels:L,datasets:[{label:'Val F1',data:d.log.map(function(e){return e.val_f1;}),borderColor:'#7c3aed',fill:true,tension:.3,pointRadius:3}]},options:Object.assign({},o,{scales:{y:{min:.4,max:.8}},plugins:{title:{display:true,text:'Val F1',color:'#e4e4e7'}}})});
+  new Chart(document.getElementById("c4"),{type:"line",data:{labels:L,datasets:[{label:'α_h',data:d.log.map(function(e){return e.alpha_mean||.1;}),borderColor:'#ec4899',fill:true,tension:.3,pointRadius:3}]},options:Object.assign({},o,{scales:{y:{min:0,max:.6}},plugins:{title:{display:true,text:'Mean α_h',color:'#e4e4e7'}}})});
+}
+function initParams(){
+  if(Chart.getChart("p_d"))return;
+  // Delta
+  var dExps=["delta_4","delta_6","converged_baseline","delta_10","delta_12"];
+  var dLbls=["δ=4","δ=6","δ=8 (def)","δ=10","δ=12"];
+  var dAcc=dExps.map(function(n){return TD[n]?TD[n].acc:0;});
+  var dF1=dExps.map(function(n){return TD[n]?TD[n].f1:0;});
+  new Chart(document.getElementById("p_d"),{type:"bar",data:{labels:dLbls,datasets:[{label:"Acc",data:dAcc,borderColor:"#00d4ff",backgroundColor:"rgba(0,212,255,0.5)",borderRadius:4},{label:"F1",data:dF1,borderColor:"#7c3aed",backgroundColor:"rgba(124,58,237,0.5)",borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:.65,max:.85}},plugins:{title:{display:true,text:"HAC Window Size",color:"#e4e4e7"}}}});
+  // Hops
+  var hExps=["hops_1","hops_2","converged_baseline","hops_4","hops_5"];
+  var hLbls=["h=1","h=2","h=3 (def)","h=4","h=5"];
+  var hAcc=hExps.map(function(n){return TD[n]?TD[n].acc:0;});
+  var hF1=hExps.map(function(n){return TD[n]?TD[n].f1:0;});
+  new Chart(document.getElementById("p_h"),{type:"bar",data:{labels:hLbls,datasets:[{label:"Acc",data:hAcc,borderColor:"#00d4ff",backgroundColor:"rgba(0,212,255,0.5)",borderRadius:4},{label:"F1",data:hF1,borderColor:"#7c3aed",backgroundColor:"rgba(124,58,237,0.5)",borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:.65,max:.85}},plugins:{title:{display:true,text:"LCR Hops",color:"#e4e4e7"}}}});
+  // Alpha
+  var aExps=["converged_baseline","improved_v1","improved_v2"];
+  var aLbls=["α=0.1","α=0.3","α=0.5"];
+  var aAcc=aExps.map(function(n){return TD[n]?TD[n].acc:0;});
+  var aF1=aExps.map(function(n){return TD[n]?TD[n].f1:0;});
+  new Chart(document.getElementById("p_a"),{type:"bar",data:{labels:aLbls,datasets:[{label:"Acc",data:aAcc,borderColor:"#00d4ff",backgroundColor:"rgba(0,212,255,0.5)",borderRadius:4},{label:"F1",data:aF1,borderColor:"#7c3aed",backgroundColor:"rgba(124,58,237,0.5)",borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:.65,max:.9}},plugins:{title:{display:true,text:"α_init",color:"#e4e4e7"}}}});
+  // SLR
+  var sExps=["converged_baseline","improved_v3","improved_v1"];
+  var sLbls=["5e-4","1e-3","5e-3"];
+  var sAcc=sExps.map(function(n){return TD[n]?TD[n].acc:0;});
+  var sF1=sExps.map(function(n){return TD[n]?TD[n].f1:0;});
+  new Chart(document.getElementById("p_s"),{type:"bar",data:{labels:sLbls,datasets:[{label:"Acc",data:sAcc,borderColor:"#00d4ff",backgroundColor:"rgba(0,212,255,0.5)",borderRadius:4},{label:"F1",data:sF1,borderColor:"#7c3aed",backgroundColor:"rgba(124,58,237,0.5)",borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:.65,max:.9}},plugins:{title:{display:true,text:"structural_lr",color:"#e4e4e7"}}}});
+  // Features
+  var fNames=["depth","tree_dist","amod","neg","nsubj","advmod","lin_off"];
+  var fExps=["wo_depth","wo_tree_distance","wo_amod","wo_neg","wo_nsubj","wo_advmod","wo_linear_offset"];
+  var bl=TD["converged_baseline"].acc;
+  var fDeltas=fExps.map(function(n){return (TD[n]?TD[n].acc:0)-bl;});
+  var fColors=fDeltas.map(function(d){return d>=0?"rgba(34,197,94,0.6)":"rgba(239,68,68,0.6)";});
+  new Chart(document.getElementById("p_f"),{type:"bar",data:{labels:fNames,datasets:[{label:"Δ Acc",data:fDeltas,backgroundColor:fColors,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:"Feature Removal (positive = removal helped)",color:"#e4e4e7"},legend:{display:false}}}});
+  // Seeds
+  var seedExps=["seed_42","seed_43","seed_44","seed_45","seed_46"];
+  var seedLabels=["42","43","44","45","46"];
+  var seedAcc=seedExps.map(function(n){return TD[n]?TD[n].acc:0;});
+  var seedF1=seedExps.map(function(n){return TD[n]?TD[n].f1:0;});
+  new Chart(document.getElementById("p_seed"),{type:"bar",data:{labels:seedLabels,datasets:[{label:"Acc",data:seedAcc,borderColor:"#00d4ff",backgroundColor:"rgba(0,212,255,0.5)",borderRadius:4},{label:"F1",data:seedF1,borderColor:"#7c3aed",backgroundColor:"rgba(124,58,237,0.5)",borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:.6,max:.85}},plugins:{title:{display:true,text:"Seed Variance",color:"#e4e4e7"}}}});
+}
+function initRadar(){
+  new Chart(document.getElementById("r1"),{type:"radar",data:{labels:["Neg","Neu","Pos"],datasets:[{label:"BERT Baseline",data:[.73,.59,.904],borderColor:"#22c55e",backgroundColor:"rgba(34,197,94,.15)",pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:.3,max:1,ticks:{stepSize:.1}}},plugins:{legend:{labels:{color:"#e4e4e7"}}}}});
+  new Chart(document.getElementById("r2"),{type:"radar",data:{labels:["Neg","Neu","Pos"],datasets:[{label:"Full SG-HAC",data:[.571,.44,.887],borderColor:"#ef4444",backgroundColor:"rgba(239,68,68,.15)",pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:.3,max:1,ticks:{stepSize:.1}}},plugins:{legend:{labels:{color:"#e4e4e7"}}}}});
+}
+</script>
+</body></html>

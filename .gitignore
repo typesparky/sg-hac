@@ -1,0 +1,36 @@
+# Outputs
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Data (keep structure, ignore large files)
+data/raw/*
+!data/raw/.gitkeep
+data/examples/*
+data/*.json
+data/*.xml
+!data/DATA_GUIDE.md
+!data/.gitkeep
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.bin
+
+# Results (keep README, ignore large JSONs)
+results/controlled/*
+results/simple_ablations/*
+!results/README.md
+!results/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.venv/
+legacy/
+plots/
+results/*.json
+results/modal_sync/
+

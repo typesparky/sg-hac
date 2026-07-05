@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Ablation study on SemEval-2014 Restaurant. Each row modifies exactly one component from the full SG-HAC model. $\Delta$ values are relative to the full model.}
+\label{tab:ablation}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Configuration} & \textbf{Acc (\%)} & $\boldsymbol{\Delta}$\textbf{Acc} & \textbf{F1} & $\boldsymbol{\Delta}$\textbf{F1} \\
+\midrule
+\textbf{Full SG-HAC} & \textbf{80.22} & --- & \textbf{0.6985} & --- \\
+No structural bias (BERT+LCR only) & \multicolumn{4}{c}{\textit{pending}} \\
+Struct. bias in BERT only ($\gamma$=0) & \multicolumn{4}{c}{\textit{pending}} \\
+Struct. bias in LCR-Rot only ($\alpha_h$=0) & \multicolumn{4}{c}{\textit{pending}} \\
+All hyperedges (no anchoring) & \multicolumn{4}{c}{\textit{pending}} \\
+w/o Depth & \multicolumn{4}{c}{\textit{pending}} \\
+w/o Tree Distance & \multicolumn{4}{c}{\textit{pending}} \\
+w/o amod flag & \multicolumn{4}{c}{\textit{pending}} \\
+w/o neg flag & \multicolumn{4}{c}{\textit{pending}} \\
+w/o nsubj flag & \multicolumn{4}{c}{\textit{pending}} \\
+w/o advmod flag & \multicolumn{4}{c}{\textit{pending}} \\
+w/o Linear Offset & \multicolumn{4}{c}{\textit{pending}} \\
+\bottomrule
+\end{tabular}
+\end{table}
