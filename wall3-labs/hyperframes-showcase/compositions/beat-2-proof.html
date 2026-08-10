@@ -1,0 +1,452 @@
+<template>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('capture/assets/fonts/46d978a299613541-s.p.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Space Grotesk Light';
+      src: url('capture/assets/fonts/31250b261513219c-s.p.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('capture/assets/fonts/ef6d3f52c547a6e3-s.p.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('capture/assets/fonts/b7b43acee81d05a8-s.p.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('capture/assets/fonts/8fb1a96451cec840-s.p.woff2') format('woff2');
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    /* Core Layout */
+    #beat-2-proof {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      background-color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Camera Pan Wrapper - oversized to allow pan and scale without clipping */
+    .b2-camera-pan-wrapper {
+      width: 2020px;
+      height: 1180px;
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .b2-transition-wrapper {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+    }
+
+    /* Outer layout layout uses absolute matching safe area padding */
+    .b2-layout {
+      position: absolute;
+      top: 120px;
+      left: 120px;
+      width: 1680px;
+      height: 780px;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Left panel: Info & Copy */
+    .b2-left-panel {
+      width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .b2-badge {
+      display: inline-flex;
+      align-items: center;
+      background-color: #E2E9FC;
+      border: 3px solid #1A2150;
+      padding: 10px 20px;
+      border-radius: 99px;
+      width: fit-content;
+      box-shadow: 4px 4px 0px #1A2150;
+    }
+
+    .b2-badge span {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      color: #1A2150;
+    }
+
+    .b2-headline-mask {
+      overflow: hidden;
+    }
+
+    .b2-headline {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 80px;
+      line-height: 1.1;
+      color: #1A2150;
+    }
+
+    .b2-headline span.orange-highlight {
+      color: #F4501B;
+    }
+
+    .b2-description {
+      font-size: 26px;
+      line-height: 1.5;
+      color: #777A92;
+      font-weight: 400;
+      max-width: 640px;
+    }
+
+    /* Right panel: Showcase Card with blocky shadows */
+    .b2-right-panel {
+      position: relative;
+      width: 820px;
+      height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .b2-card {
+      width: 760px;
+      height: 460px;
+      background-color: #FFFFFF;
+      border: 6px solid #1A2150;
+      border-radius: 32px;
+      padding: 40px;
+      position: relative;
+      box-shadow: 20px 20px 0px #1A2150;
+    }
+
+    .b2-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .b2-card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #1A2150;
+    }
+
+    .b2-card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #0B8A52;
+      background-color: rgba(11, 138, 82, 0.1);
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 2px solid #0B8A52;
+    }
+
+    .b2-status-dot {
+      width: 10px;
+      height: 10px;
+      background-color: #0B8A52;
+      border-radius: 50%;
+    }
+
+    /* SVG Performance Curve Container */
+    .b2-svg-container {
+      width: 100%;
+      height: 280px;
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .eq-chart {
+      width: 100%;
+      height: 100%;
+    }
+
+    .eq-chart .grid {
+      color: #1A2150;
+      opacity: 0.12;
+    }
+
+    .eq-chart .eq-fill {
+      fill: #0B8A52;
+      fill-opacity: 0.08;
+    }
+
+    .eq-chart .eq-line {
+      stroke: #0B8A52;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .eq-chart .eq-dot {
+      fill: #0B8A52;
+      stroke: #FFFFFF;
+      stroke-width: 3;
+    }
+
+    /* Layered Overlapping Stat Box */
+    .b2-stat-box {
+      position: absolute;
+      bottom: -15px;
+      right: -15px;
+      width: 280px;
+      background-color: #FAF6ED;
+      border: 5px solid #1A2150;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 12px 12px 0px #1A2150;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .b2-stat-label-mask {
+      overflow: hidden;
+    }
+
+    .b2-stat-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #777A92;
+      letter-spacing: 0.05em;
+    }
+
+    .b2-stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 52px;
+      font-weight: 700;
+      color: #F4501B;
+      line-height: 1;
+    }
+
+    .b2-stat-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1A2150;
+      opacity: 0.7;
+    }
+
+    /* Bottom Clear zone marker (Optional / transparent) */
+    .b2-bottom-clearance {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 1920px;
+      height: 150px;
+      pointer-events: none;
+    }
+  </style>
+
+  <div
+    id="beat-2-proof"
+    data-composition-id="beat-2-proof"
+    data-width="1920"
+    data-height="1080"
+    data-duration="11.5"
+  >
+    <!-- Camera Pan Wrapper -->
+    <div id="b2-camera-wrapper" class="b2-camera-pan-wrapper">
+      
+      <!-- Seam Transition Entry Wrapper -->
+      <div class="b2-transition-wrapper">
+        
+        <!-- Main Content Area -->
+        <div class="b2-layout">
+          
+          <!-- Left copy layout -->
+          <div class="b2-left-panel">
+            
+            <div class="b2-badge">
+              <img class="b2-badge-icon" src="capture/assets/svgs/svg-0bd191b9.svg" style="width: 22px; height: 22px; margin-right: 12px;" alt="Icon" />
+              <span>VERIFIABLE PROOF</span>
+            </div>
+
+            <div class="b2-headline-mask">
+              <h1 class="b2-headline">Track Record,<br><span class="orange-highlight">Not Promises.</span></h1>
+            </div>
+
+            <div class="b2-description">
+              Argan designs, deploys, and executes high-performance agentic strategies with hard, mathematical backing. Every transaction and yield curve is fully auditable on-chain.
+            </div>
+
+          </div>
+
+          <!-- Right Showcase Card -->
+          <div class="b2-right-panel">
+            
+            <div class="b2-card">
+              
+              <div class="b2-card-header">
+                <div class="b2-card-title">ARGAN AGENTIC STRATEGY</div>
+                <div class="b2-card-status">
+                  <div class="b2-status-dot"></div>
+                  LIVE ON-CHAIN
+                </div>
+              </div>
+
+              <!-- SVG Curve with custom masks/attributes for stroke drawing -->
+              <div class="b2-svg-container">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" class="eq-chart" role="img" aria-label="Argan Agentic Strategy equity curve: 100 at inception May 2024 rising to 183, plus 83.1 percent, by June 2026">
+                  <g class="grid" stroke="currentColor" stroke-width="1">
+                    <line x1="20" y1="60" x2="540" y2="60"></line>
+                    <line x1="20" y1="123" x2="540" y2="123"></line>
+                    <line x1="20" y1="186" x2="540" y2="186"></line>
+                    <line x1="20" y1="250" x2="540" y2="250"></line>
+                  </g>
+                  <line x1="20" y1="250" x2="540" y2="250" stroke="currentColor" stroke-dasharray="4 5" opacity=".35"></line>
+                  
+                  <polygon class="eq-fill" points="20,250 40,227.7 60,205.3 80,213 100,209.9 120,210 140,214 160,204 180,202.3 200,200.6 220,200.6 240,203.1 260,200.4 280,182.2 300,162.5 320,162.4 340,156.7 360,134.1 380,119 400,119.8 420,122.3 440,111.5 460,119.4 480,153.7 500,101.8 520,63.8 540,74.5 540,250"></polygon>
+                  
+                  <polyline class="eq-line draw" fill="none" points="20,250 40,227.7 60,205.3 80,213 100,209.9 120,210 140,214 160,204 180,202.3 200,200.6 220,200.6 240,203.1 260,200.4 280,182.2 300,162.5 320,162.4 340,156.7 360,134.1 380,119 400,119.8 420,122.3 440,111.5 460,119.4 480,153.7 500,101.8 520,63.8 540,74.5"></polyline>
+                  
+                  <circle class="eq-dot" cx="540" cy="74.5" r="7"></circle>
+                </svg>
+              </div>
+
+            </div>
+
+            <!-- Overlapping Stat Box -->
+            <div class="b2-stat-box">
+              <div class="b2-stat-label-mask">
+                <div class="b2-stat-label">NET PROFIT</div>
+              </div>
+              <div class="b2-stat-num" id="b2-stat-num">+0.0%</div>
+              <div class="b2-stat-sub">AUDITED NET APY</div>
+            </div>
+
+          </div>
+
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Safety Bottom Clearance -->
+    <div class="b2-bottom-clearance"></div>
+  </div>
+
+  <script>
+    (function () {
+      var BEAT = 11.5; // Matches data-duration on root div
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+
+      // Ensure elements are styled correctly on init to avoid GSAP jump bugs
+      gsap.set(".b2-headline", { transformOrigin: "0% 100%" });
+      gsap.set(".b2-card", { transformOrigin: "50% 50%" });
+
+      // 1. Always-on Macro Camera Move: Slow drift to the right & scale up
+      tl.fromTo("#b2-camera-wrapper", 
+        { x: -40, scale: 1.02 }, 
+        { x: 40, scale: 1.08, duration: 11.5, ease: "none" }, 
+        0
+      );
+
+      // 2. Seam-Entry Vector (R -> L): incoming mid-flight entry deceleration
+      tl.fromTo(".b2-transition-wrapper",
+        { x: 230, opacity: 0.35 },
+        { x: 0, opacity: 1, duration: 0.8, ease: "power4.out" },
+        0
+      );
+
+      // 3. Entrance phase: elements reveal
+      tl.from(".b2-badge", { y: 40, opacity: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+      tl.from(".b2-headline", { y: "110%", duration: 0.9, ease: "power4.out" }, 0.3);
+      tl.from(".b2-description", { y: 30, opacity: 0, duration: 0.8, ease: "power3.out" }, 0.5);
+      
+      // Right card slides in cleanly with rotation tilt
+      tl.from(".b2-card", { 
+        x: 400, 
+        scale: 0.9, 
+        rotate: 3, 
+        opacity: 0, 
+        duration: 1.0, 
+        ease: "power4.out" 
+      }, 0.15);
+
+      // SVG parts start hidden
+      gsap.set(".b2-svg-container", { clipPath: "inset(0 100% 0 0)" });
+      gsap.set(".eq-dot", { scale: 0, transformOrigin: "540px 74.5px" });
+      gsap.set(".b2-stat-box", { scale: 0, opacity: 0 });
+
+      // 4. Climax Development: Green performance line sweep + counter from t=1.0s to 9.0s (duration 8.0s)
+      tl.fromTo(".b2-svg-container",
+        { clipPath: "inset(0 100% 0 0)" },
+        { clipPath: "inset(0 0% 0 0)", duration: 8.0, ease: "power1.inOut" },
+        1.0
+      );
+
+      tl.fromTo(".eq-dot",
+        { scale: 0 },
+        { scale: 1, duration: 0.4, ease: "back.out(2)" },
+        9.0
+      );
+
+      // Stat box pops in dynamically right at start of climb
+      tl.fromTo(".b2-stat-box",
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.8, ease: "elastic.out(1, 0.6)" },
+        9.0
+      );
+
+      // Audited net counter rapidly counting up from 0 to +83.1%
+      var countValue = { value: 0 };
+      tl.to(countValue, {
+        value: 83.1,
+        duration: 2.5,
+        ease: "power2.out",
+        onUpdate: function() {
+          var el = document.getElementById("b2-stat-num");
+          if (el) {
+            el.textContent = "+" + countValue.value.toFixed(1) + "%";
+          }
+        }
+      }, 9.0);
+
+      // Stat labels reveal up
+      tl.from(".b2-stat-label", { y: "110%", duration: 0.6, ease: "power2.out" }, 9.2);
+      tl.from(".b2-stat-sub", { y: "110%", opacity: 0, duration: 0.6, ease: "power2.out" }, 9.4);
+
+      window.__timelines["beat-2-proof"] = tl;
+    })();
+  </script>
+</template>

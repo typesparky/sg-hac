@@ -1,0 +1,377 @@
+{
+  "typography": [
+    {
+      "role": "display",
+      "fontFamily": "sg",
+      "fontSize": "83.2px",
+      "fontWeight": "700",
+      "lineHeight": "84.864px",
+      "letterSpacing": "-2.496px",
+      "color": "#1A2150",
+      "sampleText": "Wall Street, to your wallet."
+    },
+    {
+      "role": "heading",
+      "fontFamily": "sg",
+      "fontSize": "57.6px",
+      "fontWeight": "700",
+      "lineHeight": "60.48px",
+      "letterSpacing": "-1.44px",
+      "color": "#1A2150",
+      "sampleText": "We manage professional investors’ capital and ran the system"
+    },
+    {
+      "role": "heading-2",
+      "fontFamily": "sg",
+      "fontSize": "41.6px",
+      "fontWeight": "700",
+      "lineHeight": "44.928px",
+      "letterSpacing": "-0.832px",
+      "color": "#1A2150",
+      "sampleText": "Signals that run real money."
+    },
+    {
+      "role": "heading-3",
+      "fontFamily": "sg",
+      "fontSize": "35.2px",
+      "fontWeight": "700",
+      "lineHeight": "38.72px",
+      "letterSpacing": "-0.704px",
+      "color": "#1A2150",
+      "sampleText": "How the desk reads a Fed pivot"
+    },
+    {
+      "role": "body",
+      "fontFamily": "inter",
+      "fontSize": "20.8px",
+      "fontWeight": "400",
+      "lineHeight": "32.24px",
+      "letterSpacing": "normal",
+      "color": "#4A517E",
+      "sampleText": "One AI agent with an entire institutional macro research des"
+    },
+    {
+      "role": "link",
+      "fontFamily": "sg",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "25.6px",
+      "letterSpacing": "normal",
+      "color": "#1A2150",
+      "sampleText": "WALL3LABS"
+    },
+    {
+      "role": "heading-3",
+      "fontFamily": "ui-monospace",
+      "fontSize": "13.6px",
+      "fontWeight": "700",
+      "lineHeight": "21.76px",
+      "letterSpacing": "1.632px",
+      "color": "#1A2150",
+      "sampleText": "W3 SINGLE COMPANY DESK"
+    },
+    {
+      "role": "body-small",
+      "fontFamily": "ui-monospace",
+      "fontSize": "11.52px",
+      "fontWeight": "400",
+      "lineHeight": "18.432px",
+      "letterSpacing": "1.3824px",
+      "color": "#4A517E",
+      "sampleText": "ARGAN AGENTIC STRATEGY PERFORMANCE · NET RETURNS USD"
+    },
+    {
+      "role": "code",
+      "fontFamily": "ui-monospace",
+      "fontSize": "11.2px",
+      "fontWeight": "400",
+      "lineHeight": "17.92px",
+      "letterSpacing": "0.896px",
+      "color": "#4A517E",
+      "sampleText": "TEAM BEHIND · ARGAN.AI STRATEGY LIVE SINCE MAY 2024"
+    },
+    {
+      "role": "heading-4",
+      "fontFamily": "ui-monospace",
+      "fontSize": "10.56px",
+      "fontWeight": "600",
+      "lineHeight": "16.896px",
+      "letterSpacing": "2.3232px",
+      "color": "#FAF6ED",
+      "sampleText": "PRODUCTS"
+    }
+  ],
+  "spacing": {
+    "observed": [
+      2,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      21,
+      23
+    ],
+    "baseUnit": 8
+  },
+  "radius": [
+    "5px",
+    "6px",
+    "9px",
+    "12px",
+    "13px",
+    "14px",
+    "16px"
+  ],
+  "shadows": [
+    {
+      "value": "rgb(26, 33, 80) 5px 5px 0px 0px",
+      "count": 30
+    },
+    {
+      "value": "rgb(26, 33, 80) 3px 3px 0px 0px",
+      "count": 3
+    },
+    {
+      "value": "rgba(0, 0, 0, 0.3) 8px 8px 0px 0px",
+      "count": 1
+    },
+    {
+      "value": "rgba(15, 19, 49, 0.45) 5px 5px 0px 0px",
+      "count": 1
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Waitlist",
+      "background": "#F4501B",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "7.392px 14.112px",
+      "borderRadius": "11px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 3px 3px 0px 0px",
+      "fontSize": "13.44px",
+      "fontWeight": "600",
+      "height": "40.2812px"
+    },
+    {
+      "label": "Meet Wall3 Origin Story",
+      "background": "transparent",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#1A2150",
+      "padding": "0px",
+      "borderRadius": "0px",
+      "border": "0px none rgb(26, 33, 80)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "62.7188px"
+    },
+    {
+      "label": "Meet Wall3",
+      "background": "#F4501B",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "16.32px 29.376px",
+      "borderRadius": "14px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 5px 5px 0px 0px",
+      "fontSize": "16.32px",
+      "fontWeight": "600",
+      "height": "62.7188px"
+    },
+    {
+      "label": "Origin Story",
+      "background": "transparent",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#1A2150",
+      "padding": "16.32px 29.376px",
+      "borderRadius": "14px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 5px 5px 0px 0px",
+      "fontSize": "16.32px",
+      "fontWeight": "600",
+      "height": "62.7188px"
+    },
+    {
+      "label": "Explore the engine",
+      "background": "#0B8A52",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "12.92px 22.8px",
+      "borderRadius": "14px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 5px 5px 0px 0px",
+      "fontSize": "15.2px",
+      "fontWeight": "600",
+      "height": "54.125px"
+    },
+    {
+      "label": "button",
+      "background": "#FFFFFF",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#1A2150",
+      "padding": "0px",
+      "borderRadius": "13px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 3px 3px 0px 0px",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "52px"
+    }
+  ],
+  "cards": [
+    {
+      "label": "card",
+      "background": "#FFFFFF",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#1A2150",
+      "padding": "28.8px",
+      "borderRadius": "16px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 5px 5px 0px 0px",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "468.547px"
+    },
+    {
+      "label": "card",
+      "background": "#FFFFFF",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#1A2150",
+      "padding": "0px",
+      "borderRadius": "26px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "430px"
+    },
+    {
+      "label": "card",
+      "background": "transparent",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#1A2150",
+      "padding": "150px 0px",
+      "borderRadius": "0px",
+      "border": "0px none rgb(26, 33, 80)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "623.109px"
+    }
+  ],
+  "nav": {
+    "label": "navigation",
+    "background": "#A5A5B2",
+    "backgroundImage": "",
+    "backdropFilter": "blur(14px)",
+    "color": "#1A2150",
+    "padding": "0px",
+    "borderRadius": "0px",
+    "border": "",
+    "boxShadow": "none",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "height": "76px"
+  },
+  "chips": [
+    {
+      "label": "INTRODUCING WALL3 AGENT ",
+      "background": "#FFFFFF",
+      "color": "#D9410F",
+      "padding": "6.336px 12.672px",
+      "borderRadius": "999px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 3px 3px 0px 0px",
+      "fontSize": "11.52px",
+      "fontWeight": "400",
+      "height": "35.0781px"
+    },
+    {
+      "label": "EQUITIES",
+      "background": "#FFFFFF",
+      "color": "#1A2150",
+      "padding": "11.04px 19.136px",
+      "borderRadius": "12px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 3px 3px 0px 0px",
+      "fontSize": "14.72px",
+      "fontWeight": "600",
+      "height": "49.6094px"
+    },
+    {
+      "label": "USD",
+      "background": "#DFF1E7",
+      "color": "#0B8A52",
+      "padding": "3.696px 8.448px",
+      "borderRadius": "6px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "none",
+      "fontSize": "10.56px",
+      "fontWeight": "600",
+      "height": "28.2656px"
+    },
+    {
+      "label": "RESEARCH",
+      "background": "#FBE7DB",
+      "color": "#D9410F",
+      "padding": "3.696px 8.448px",
+      "borderRadius": "6px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "none",
+      "fontSize": "10.56px",
+      "fontWeight": "600",
+      "height": "28.2656px"
+    }
+  ],
+  "statCells": [
+    {
+      "background": "transparent",
+      "borderRadius": "0px",
+      "border": "0px none rgb(26, 33, 80)",
+      "boxShadow": "none",
+      "numberFontSize": "33.6px",
+      "numberFontWeight": "700",
+      "numberColor": "#0B8A52"
+    },
+    {
+      "background": "#FFFFFF",
+      "borderRadius": "16px",
+      "border": "2px solid rgb(26, 33, 80)",
+      "boxShadow": "rgb(26, 33, 80) 5px 5px 0px 0px",
+      "numberFontSize": "33.6px",
+      "numberFontWeight": "700",
+      "numberColor": "#0B8A52"
+    }
+  ],
+  "tabs": [],
+  "backgrounds": [],
+  "glass": [
+    {
+      "backdropFilter": "blur(14px)",
+      "background": "rgba(165, 165, 178, 0.835)",
+      "border": "",
+      "borderRadius": "0px",
+      "boxShadow": "",
+      "area": 145920
+    }
+  ]
+}

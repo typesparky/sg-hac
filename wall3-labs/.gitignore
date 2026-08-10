@@ -1,0 +1,10 @@
+# Large binaries — regenerable from compositions + assets
+hyperframes-showcase/render/*.mp4
+hyperframes-showcase/assets/*.wav
+
+# OS files
+.DS_Store
+**/.DS_Store
+
+# Node
+node_modules/

@@ -1,0 +1,205 @@
+[a] Skip to content
+[span] WALL3
+[small] LABS
+[a] Research
+[a] Waitlist
+[a] Research
+[a] Waitlist
+[div] INTRODUCING WALL3 AGENT — THE FLAGSHIP
+[span] Wall
+[span] Street,
+[span] your
+[span] wallet.
+[p] One AI agent with an entire institutional macro research desk behind it. Live quant macro signals and specialist analyst agents. Token-gated. Onchain. On demand.
+[a] Meet Wall3
+[a] Origin Story
+[li] TEAM BEHIND · ARGAN.AI
+[li] STRATEGY LIVE SINCE MAY 2024
+[div] WALL3 DESK · SCANNING MARKETS
+[span] SCROLL
+[span] MACRO DESK · ONLINE ●
+[span] FED DESK · ONLINE ●
+[span] GEOPOLITICS DESK · ONLINE ●
+[span] CUSTOM RESEARCH DESK · OFFLINE ●
+[span] WALL STREET TO YOUR WALLET
+[span] MACRO DESK · ONLINE ●
+[span] FED DESK · ONLINE ●
+[span] GEOPOLITICS DESK · ONLINE ●
+[span] CUSTOM RESEARCH DESK · OFFLINE ●
+[span] WALL STREET TO YOUR WALLET
+[span] MACRO DESK · ONLINE ●
+[span] FED DESK · ONLINE ●
+[span] GEOPOLITICS DESK · ONLINE ●
+[span] CUSTOM RESEARCH DESK · OFFLINE ●
+[span] WALL STREET TO YOUR WALLET
+[span] MACRO DESK · ONLINE ●
+[span] FED DESK · ONLINE ●
+[span] GEOPOLITICS DESK · ONLINE ●
+[span] CUSTOM RESEARCH DESK · OFFLINE ●
+[span] WALL STREET TO YOUR WALLET
+[p] ONE DESK. EVERY MAJOR MARKET ADDED ONE BY ONE.
+[li] EQUITIES
+[li] RATES
+[li] GOLD
+[li] FX (SOON)
+[li] BTC (SOON)
+[p] TRACK RECORD, NOT PROMISES
+[h2] We manage professional investors’ capital and ran the systems on our own money first.
+[p] Before opening a single seat to Wall3 Agent, we launched our systematic macro strategy in May 2024. After deploying our own capital in the second half of 2024 we launched the
+[strong] Argan Agentic Fund
+[p] for external investors in January 2025. Powering it is
+[strong] NINA
+[p] by argan.ai — an engine and harness drawing on a decade of experience with systems that managed more than EUR 34 billion in institutional capital, expressing macro views through equities.
+[p] The result:
+[strong] +83.1% net in USD
+[p] (+69.6% in EUR) since inception to June 2026, against +51.1% for the MSCI World. That technology is what Wall3 Agent now brings onchain.
+[a] Explore the engine
+[figcaption] ARGAN AGENTIC STRATEGY PERFORMANCE · NET RETURNS
+[span] USD
+[strong] +83.1%
+[span] JUN ’26
+[div] 100 · MAY ’24
+[p] Argan Agentic Strategy net returns, May 2024 – June 30, 2026: +83.1% USD (+69.6% EUR) vs MSCI World +51.1% USD. Monthly data from the fund administrator (AssetCare Fund Services B.V., 2025 onward) and broker with estimated fees (2024). Past performance is not indicative of future results.
+[span] +83.1%
+[span] net in USD since inception
+[span] +32.2%
+[span] annualized net (USD) vs +21.0% MSCI World
+[strong] 2.05
+[span] Sharpe — Upside Capture 1.33 — Downside Capture 0.95
+[p] *Argan Agentic Strategy, net of fees — source and methodology in the chart note above. Past performance is not indicative of future results.
+[p] “Invest in tomorrow’s economy with tomorrow’s technology.”
+[cite] — THE WALL3 TEAM’S FOUNDING THESIS
+[p] FROM THE DESK
+[h2] Dispatches.
+[span] RESEARCH
+[h3] How the desk reads a Fed pivot
+[p] We don’t stop at AI forecasts. Our central bank voting agents map out voting member behavior and the debates behind every decision.
+[a] See the desk at work
+[span] CASE STUDY
+[h3] Sidestepping the Feb–Apr 2025 sell-off
+[p] We de-risked the book in December, dodged the crash, then re-risked mid-April and outran the recovery. The track record shows it.
+[a] See the track record
+[span] METHOD
+[h3] Macro views, expressed in equities
+[p] Why we translate rates, growth and geopolitics into stock positioning and how agents do it at machine speed.
+[a] Meet the specialists
+[span] THESIS
+[h3] Why the next macro research desk lives onchain
+[p] The blockchain is the rails we chose to open institutional grade macro research to the world. Here’s the reasoning.
+[a] How access works
+[p] CAPABILITIES
+[h2] Everything a macro desk does.
+[h2] In one agent.
+[span] 01 / 05
+[p] QUANT MACRO SIGNALS
+[h2] Signals that run real money.
+[p] Systematic, rigorously backtested and live since May 2024, some since 2021, through NINA. The same engine behind the Argan Agentic Strategy that feeds every Wall3 answer.
+[a] Explore the signal engine
+[em] W3 · SIGNALS
+[p] signals --live --regime current
+[p] ▲ RATES TERM PREMIA DOWN
+[p] ▼ OIL IMPORTS FROM CHINA DOWN
+[p] ▼ INFLATION SWAPS PRICING RISKS
+[p] — regime: LATE-CYCLE EXPANSION
+[span] LONG NDQ
+[span] SHORT XAUUSD
+[span] 02 / 05
+[p] ANALYST DESK
+[h2] A specialist for every question.
+[p] Fundamental analyst agents covering macro, geopolitics, Federal Reserve policy and sector deep-dives. They argue, source and conclude.
+[a] See the desk at work
+[span] FED DESK
+[span] ANALYST
+[p] “Voting members are in heavy disagreement on inflation expectations, do not trust the current rate cut pricing.”
+[span] CONVICTION
+[span] GEOPOLITICS
+[span] ANALYST
+[p] “The path of tariffs is down. In all the memos that I have read I find a softer tariff path.”
+[span] CONVICTION
+[span] GEOPOLITICS
+[span] ANALYST
+[p] “Shipping reroutes are sticky. Freight costs feed core goods with a 2-quarter lag.”
+[span] CONVICTION
+[span] 03 / 05
+[p] ONCHAIN ACCESS · WALLY
+[h2] Institutional research, token-gated.
+[p] The WALLY utility token meters every query to the desk. Access that historically sat behind closed hedge fund walls and expensive terminals.
+[a] Explore the token
+[span] BUY WALLY
+[span] QUERY THE DESK
+[span] RESEARCH DELIVERED
+[span] 04 / 05
+[p] INFRASTRUCTURE
+[h2] Built like a fund. Runs like a protocol.
+[p] Execution-grade data pipelines, a battle-tested research stack and onchain rails. The same infrastructure that runs live capital serves every query.
+[a] Under the hood
+[span] DATA PIPES
+[span] INSTITUTIONAL SIGNAL RESEARCH GRID
+[span] AGENT RUNTIME
+[span] ONCHAIN RAILS
+[div] ALL SYSTEMS ACCESSIBLE · 24/7
+[span] 05 / 05
+[p] ADVANCED R&D
+[h2] The agent family is coming.
+[p] Wall3 Labs is built to launch a family of agents under the WALLY token. Wall3 Agent is the first. The lab never stops shipping.
+[a] Preview the family
+[h3] W3 SINGLE COMPANY DESK
+[p] A standalone Equities PM agent.
+[span] IN PRE-PRODUCTION
+[h3] W3 FED DESK
+[p] A standalone Fed-policy agent.
+[span] IN RESEARCH
+[h3] W3 GEO DESK
+[p] Geopolitics, mapped to markets.
+[span] IN RESEARCH
+[h3] W3 CUSTOM RESEARCH DESK
+[p] Dissect signal from noise yourself.
+[span] IN RESEARCH
+[p] GETTING IN
+[h2] Wallet to Wall Street,
+[h2] in four steps.
+[h3] Get WALLY
+[p] The utility token that meters every query to the desk.
+[h3] Connect your wallet
+[p] No seven-figure contracts. No sales calls. No gatekeepers.
+[h3] Ask the Agent
+[p] Macro, Fed policy, Geopolitics. One agent, full desk.
+[h3] Trade your own view
+[p] Institutional research delivered. The decisions stay yours.
+[p] WHERE WALL3 RUNS
+[h3] Web terminal
+[p] A research terminal in your browser. Ask, read, drill down.
+[h3] API
+[p] Pipe desk-grade research into your own products and models. (Coming Soon)
+[h3] Onchain rails
+[p] Token-gated access, settled and verified on the blockchain.
+[h2] Wall Street
+[h2] to your wallet.
+[p] Get early access to Wall3 Agent, sign up for updates. Be first in line.
+[label] Email address
+[button] Get early access
+[a] Meet the agent
+[a] Read the FAQ
+[p] Institutional-grade investment technology, brought onchain. Built in Amsterdam, by experienced investors.
+[h4] PRODUCTS
+[a] Wall3 Agent
+[a] Agent family
+[a] WALLY token
+[a] argan.ai ↗
+[h4] RESEARCH
+[a] Dispatches
+[a] Performance
+[a] Methodology
+[a] Track record
+[a] Legal disclaimer
+[a] Risk & restrictions
+[a] Verify addresses
+[a] Token FAQ
+[span] OFFICIAL LINKS — TRUST NOTHING ELSE:
+[span] CONTRACT: ANNOUNCED AT LAUNCH
+[span] VIRTUALS PROFILE: ANNOUNCED AT LAUNCH
+[span] X: @WALL3_Labs · LIVE AT LAUNCH
+[span] TELEGRAM: ANNOUNCED AT LAUNCH
+[p] Wall3 Labs BVI.
+[p] Wall3 provides research technology, not investment advice. argan.ai (Argan Agentic Fund, AFM fund ID 50035781) is a separate Dutch alternative investment fund for qualified investors; performance shown is First Partners Class, net of fees, sourced from the fund administrator (2025 onward) and broker with estimated fees (2024); monthly figures are estimates until the 15th of the following month. Past performance is not indicative of future results. Nothing here is an offer of fund participation. Digital assets involve substantial risk.
+[a] Back to top ↑
